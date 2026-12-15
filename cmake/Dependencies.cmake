@@ -1,6 +1,22 @@
 # libtorch: a prebuilt distribution found on disk.
 # Override with -DTORCH_PATH=... (or `make TORCH_PATH=...`).
-set(TORCH_PATH "/opt/libtorch" CACHE PATH "Path to libtorch installation")
+set(torch_default /opt/libtorch)
+if(EXISTS "$ENV{HOME}/.local/libtorch/share/cmake/Torch/TorchConfig.cmake")
+  set(torch_default "$ENV{HOME}/.local/libtorch")
+endif()
+set(TORCH_PATH "${torch_default}" CACHE PATH "Path to libtorch installation")
+
+# A CUDA build of libtorch enables the CUDA language, which needs nvcc. The toolkit
+# installer does not put nvcc on PATH, so also look in its default location.
+if(NOT CMAKE_CUDA_COMPILER AND NOT DEFINED ENV{CUDACXX})
+  find_program(nvcc nvcc HINTS /usr/local/cuda/bin NO_CACHE)
+  if(nvcc)
+    set(CMAKE_CUDA_COMPILER ${nvcc})
+  endif()
+endif()
+# libtorch would otherwise copy CMAKE_CXX_STANDARD, but nvcc does not support C++26.
+set(CMAKE_CUDA_STANDARD 20)
+
 find_package(Torch REQUIRED PATHS ${TORCH_PATH} NO_DEFAULT_PATH)
 
 # Everything else is downloaded at a pinned release.

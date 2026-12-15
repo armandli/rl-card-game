@@ -1,7 +1,7 @@
 # Thin wrapper around cmake. Run `make help` for usage.
 BUILD_DIR  := build
 BUILD_TYPE ?= Release
-TORCH_PATH ?= /opt/libtorch
+TORCH_PATH ?= $(firstword $(wildcard $(HOME)/.local/libtorch /opt/libtorch) /opt/libtorch)
 SANITIZE   ?= OFF
 GENERATOR  ?= $(if $(shell command -v ninja),Ninja,Unix Makefiles)
 JOBS       ?= $(shell getconf _NPROCESSORS_ONLN)

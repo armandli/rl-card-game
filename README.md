@@ -4,8 +4,11 @@ training RL to play card games and other imperfect information games
 ## Build
 
 Requirements: CMake 3.28+, a Clang with C++26 support, and
-[libtorch](https://pytorch.org/get-started/locally/) in `/opt/libtorch` (or pass
-`TORCH_PATH`). Ninja is used when installed. CLI11, FTXUI and GoogleTest are downloaded on
+[libtorch](https://pytorch.org/get-started/locally/) in `~/.local/libtorch` or
+`/opt/libtorch` (or pass `TORCH_PATH`). For GPU training on Linux, use a CUDA build of
+libtorch and install the matching CUDA toolkit; `nvcc` is found on `PATH` or in
+`/usr/local/cuda/bin` (or set `CUDACXX`). On Linux the newest installed Clang (18 to 22) is
+used unless `CC`/`CXX` is set. Ninja is used when installed. CLI11, FTXUI and GoogleTest are downloaded on
 the first configure. GCC does not work on macOS, because libtorch there is built against libc++.
 
 ```sh
