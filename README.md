@@ -1,2 +1,44 @@
 # rl-card-game
 training RL to play card games and other imperfect information games
+
+## Build
+
+Requirements: CMake 3.28+, a Clang with C++26 support, and
+[libtorch](https://pytorch.org/get-started/locally/) in `/opt/libtorch` (or pass
+`TORCH_PATH`). Ninja is used when installed. CLI11, FTXUI and GoogleTest are downloaded on
+the first configure. GCC does not work on macOS, because libtorch there is built against libc++.
+
+```sh
+make                              # release build
+make debug                        # debug build
+make test                         # build and run unit tests
+make TORCH_PATH=/path/to/libtorch
+make debug SANITIZE=ON            # ASan + UBSan
+build/env_check                   # check the libraries and the compute device
+```
+
+## Layout
+
+| Directory | Contents |
+|---|---|
+| `src/util` | utilities |
+| `src/game` | game simulation |
+| `src/model` | neural network layers and models |
+| `src/exp` | experience replay |
+| `src/rl` | RL training algorithms |
+| `src/ui` | terminal UI |
+| `src/app` | one `main()` per file; `foo.cpp` builds `build/foo` |
+| `test/<module>` | `*_test.cpp` files, built into `build/<module>_tests` |
+| `data` | `checkpoints`, `models` (weights) and `runs` (logs); contents are not committed |
+| `bin` | scripts to run and monitor training |
+
+Source files are picked up automatically. To add a component, create `src/<name>/` and declare
+it with its dependencies in `src/CMakeLists.txt`.
+
+## Training
+
+```sh
+bin/train.sh [--detach] <app> [args...]   # run build/<app>, logging to data/runs/
+bin/monitor.sh                            # follow the latest run
+bin/monitor.sh --list                     # list runs and their status
+```
