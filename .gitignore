@@ -73,3 +73,6 @@ Testing/
 # training output: keep the directories, not their contents
 /data/*/*
 !/data/*/.gitkeep
+
+# Claude Code session usage records
+.claude/token-status/
