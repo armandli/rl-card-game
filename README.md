@@ -25,7 +25,8 @@ build/env_check                   # check the libraries and the compute device
 | Directory | Contents |
 |---|---|
 | `src/util` | utilities |
-| `src/game` | game simulation |
+| `src/game/core` | interface shared by all games: `Game`, `State`, agents, `play_episode`, registry |
+| `src/game/<name>` | one game each, e.g. `hit_stay` |
 | `src/model` | neural network layers and models |
 | `src/exp` | experience replay |
 | `src/rl` | RL training algorithms |
@@ -37,6 +38,25 @@ build/env_check                   # check the libraries and the compute device
 
 Source files are picked up automatically. To add a component, create `src/<name>/` and declare
 it with its dependencies in `src/CMakeLists.txt`.
+
+## Games
+
+Every game implements `Game` and `State` from `src/game/core/game.h`, an interface
+for imperfect-information games with explicit chance nodes, modelled on OpenSpiel.
+Players see the game only through `observation_string`, `information_state_string`
+and `observation_tensor`; `resample_from_infostate` redraws hidden information for
+determinized search. To add a game, create `src/game/<name>/` and register it in
+`src/game/core/registry.cpp`.
+
+| Game | Rules | Simulator |
+|---|---|---|
+| Hit,Stay | [`src/game/hit_stay/RULES.md`](src/game/hit_stay/RULES.md) | `build/hit_stay_sim` |
+
+```sh
+build/hit_stay_sim -n 1000 -p 3 -a threshold,random   # agent results over 1000 games
+build/hit_stay_sim -n 1 -v --max-hands 5              # one game, every move shown
+build/hit_stay_sim -n 1 --human 0                     # play seat 0 yourself
+```
 
 ## Training
 
