@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "game/hit_stay/hit_stay.h"
+#include "game/holdem/holdem.h"
 
 namespace rlcg {
 namespace {
@@ -37,11 +38,30 @@ std::shared_ptr<const Game> make_hit_stay(const GameParams& params) {
   return std::make_shared<hit_stay::HitStayGame>(config);
 }
 
+std::shared_ptr<const Game> make_holdem(const GameParams& params) {
+  check_keys("holdem", params,
+             {"players", "chips", "small_blind", "big_blind", "ante", "blind_increase_every",
+              "max_hands", "exact_bets"});
+  holdem::Config config;
+  read(params, "players", config.num_players);
+  read(params, "chips", config.starting_chips);
+  read(params, "small_blind", config.small_blind);
+  read(params, "big_blind", config.big_blind);
+  read(params, "ante", config.ante);
+  read(params, "blind_increase_every", config.blind_increase_every);
+  read(params, "max_hands", config.max_hands);
+  int exact = 0;
+  read(params, "exact_bets", exact);
+  config.bet_sizing = exact != 0 ? holdem::BetSizing::kExact : holdem::BetSizing::kAbstract;
+  return std::make_shared<holdem::HoldemGame>(config);
+}
+
 using Factory = std::shared_ptr<const Game> (*)(const GameParams&);
 
 // Add new games here.
 constexpr std::pair<std::string_view, Factory> kGames[] = {
     {"hit_stay", &make_hit_stay},
+    {"holdem", &make_holdem},
 };
 
 }  // namespace

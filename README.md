@@ -26,7 +26,8 @@ build/env_check                   # check the libraries and the compute device
 |---|---|
 | `src/util` | utilities |
 | `src/game/core` | interface shared by all games: `Game`, `State`, agents, `play_episode`, registry |
-| `src/game/<name>` | one game each, e.g. `hit_stay` |
+| `src/game/cards` | standard 52-card deck and poker hand evaluator |
+| `src/game/<name>` | one game each, e.g. `hit_stay`, `holdem` |
 | `src/model` | neural network layers and models |
 | `src/exp` | experience replay |
 | `src/rl` | RL training algorithms |
@@ -51,12 +52,17 @@ determinized search. To add a game, create `src/game/<name>/` and register it in
 | Game | Rules | Simulator |
 |---|---|---|
 | Hit,Stay | [`src/game/hit_stay/RULES.md`](src/game/hit_stay/RULES.md) | `build/hit_stay_sim` |
+| No-limit Texas hold'em | [`src/game/holdem/RULES.md`](src/game/holdem/RULES.md) | `build/holdem_sim` |
 
 ```sh
 build/hit_stay_sim -n 1000 -p 3 -a threshold,random   # agent results over 1000 games
 build/hit_stay_sim -n 1 -v --max-hands 5              # one game, every move shown
 build/hit_stay_sim -n 1 --human 0                     # play seat 0 yourself
+build/holdem_sim -n 200 -p 6 -a equity,call,random    # 6-max hold'em between baselines
+build/holdem_sim -n 1 --human 0 --blind-increase-every 10
 ```
+
+Games are also created by name, e.g. `make_game("holdem", {{"players", 6}, {"exact_bets", 1}})`.
 
 ## Training
 

@@ -157,10 +157,8 @@ int main(int argc, char** argv) {
     std::println("hit_stay: {} games, {} players, {} chips, seed {}", games, config.num_players,
                  config.starting_chips, seed);
     Rng rng(seed);
-    std::vector<double> wins(config.num_players, 0.0);
-    std::vector<double> total_return(config.num_players, 0.0);
+    MatchStats results;
     double total_hands = 0.0;
-    double total_moves = 0.0;
 
     for (int g = 0; g < games; ++g) {
       auto state = game->new_state(std::vector<int>(config.num_players, config.starting_chips));
@@ -182,24 +180,11 @@ int main(int argc, char** argv) {
         std::println("\ngame over after {} hands: {}", state->hand(), state->to_string());
       }
 
-      double best = stats.returns.front();
-      for (double r : stats.returns) best = std::max(best, r);
-      const auto winners = std::ranges::count(stats.returns, best);
-      for (int p = 0; p < config.num_players; ++p) {
-        total_return[p] += stats.returns[p];
-        if (stats.returns[p] == best) wins[p] += 1.0 / static_cast<double>(winners);
-      }
+      results.add(stats);
       total_hands += state->hand();
-      total_moves += stats.player_moves;
     }
 
-    std::println("{:<6}{:<12}{:>8}{:>12}", "seat", "agent", "wins", "avg return");
-    for (int p = 0; p < config.num_players; ++p) {
-      std::println("P{:<5}{:<12}{:>7.1f}%{:>+12.2f}", p, agents[p]->name(), 100.0 * wins[p] / games,
-                   total_return[p] / games);
-    }
-    std::println("avg hands per game {:.1f}, avg decisions per game {:.1f}", total_hands / games,
-                 total_moves / games);
+    std::println("{}\navg hands per game {:.1f}", results.to_string(agents), total_hands / games);
     return 0;
   } catch (const std::exception& e) {
     std::println(stderr, "hit_stay_sim: {}", e.what());
