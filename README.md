@@ -27,7 +27,7 @@ build/env_check                   # check the libraries and the compute device
 | `src/util` | utilities |
 | `src/game/core` | interface shared by all games: `Game`, `State`, agents, `play_episode`, registry |
 | `src/game/cards` | standard 52-card deck and poker hand evaluator |
-| `src/game/<name>` | one game each, e.g. `hit_stay`, `holdem` |
+| `src/game/<name>` | one game each, e.g. `hit_stay`, `holdem`, `liars_dice` |
 | `src/model` | neural network layers and models |
 | `src/exp` | experience replay |
 | `src/rl` | RL training algorithms |
@@ -53,6 +53,7 @@ determinized search. To add a game, create `src/game/<name>/` and register it in
 |---|---|---|
 | Hit,Stay | [`src/game/hit_stay/RULES.md`](src/game/hit_stay/RULES.md) | `build/hit_stay_sim` |
 | No-limit Texas hold'em | [`src/game/holdem/RULES.md`](src/game/holdem/RULES.md) | `build/holdem_sim` |
+| Liar's dice | [`src/game/liars_dice/RULES.md`](src/game/liars_dice/RULES.md) | `build/liars_dice_sim` |
 
 ```sh
 build/hit_stay_sim -n 1000 -p 3 -a threshold,random   # agent results over 1000 games
@@ -60,6 +61,7 @@ build/hit_stay_sim -n 1 -v --max-hands 5              # one game, every move sho
 build/hit_stay_sim -n 1 --human 0                     # play seat 0 yourself
 build/holdem_sim -n 200 -p 6 -a equity,call,random    # 6-max hold'em between baselines
 build/holdem_sim -n 1 --human 0 --blind-increase-every 10
+build/liars_dice_sim -n 1000 -p 4 -a probability,random  # Liar's dice baselines
 ```
 
 Games are also created by name, e.g. `make_game("holdem", {{"players", 6}, {"exact_bets", 1}})`.

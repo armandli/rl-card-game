@@ -8,6 +8,7 @@
 
 #include "game/hit_stay/hit_stay.h"
 #include "game/holdem/holdem.h"
+#include "game/liars_dice/liars_dice.h"
 
 namespace rlcg {
 namespace {
@@ -56,12 +57,31 @@ std::shared_ptr<const Game> make_holdem(const GameParams& params) {
   return std::make_shared<holdem::HoldemGame>(config);
 }
 
+std::shared_ptr<const Game> make_liars_dice(const GameParams& params) {
+  check_keys("liars_dice", params,
+             {"players", "dice", "faces", "wild_ones", "bid_rule", "max_rounds"});
+  liars_dice::Config config;
+  read(params, "players", config.num_players);
+  read(params, "dice", config.dice_per_player);
+  read(params, "faces", config.faces);
+  read(params, "max_rounds", config.max_rounds);
+  int wild = config.wild_ones ? 1 : 0;
+  read(params, "wild_ones", wild);
+  config.wild_ones = wild != 0;
+  int rule = static_cast<int>(config.bid_rule);
+  read(params, "bid_rule", rule);
+  if (rule < 0 || rule > 2) throw std::invalid_argument("liars_dice: bid_rule must be 0, 1 or 2");
+  config.bid_rule = static_cast<liars_dice::BidRule>(rule);
+  return std::make_shared<liars_dice::LiarsDiceGame>(config);
+}
+
 using Factory = std::shared_ptr<const Game> (*)(const GameParams&);
 
 // Add new games here.
 constexpr std::pair<std::string_view, Factory> kGames[] = {
     {"hit_stay", &make_hit_stay},
     {"holdem", &make_holdem},
+    {"liars_dice", &make_liars_dice},
 };
 
 }  // namespace

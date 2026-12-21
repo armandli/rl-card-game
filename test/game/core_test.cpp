@@ -12,7 +12,7 @@ namespace rlcg {
 namespace {
 
 TEST(Registry, MakesGamesWithParams) {
-  EXPECT_EQ(registered_games(), (std::vector<std::string>{"hit_stay", "holdem"}));
+  EXPECT_EQ(registered_games(), (std::vector<std::string>{"hit_stay", "holdem", "liars_dice"}));
   const auto game = make_game("hit_stay", {{"players", 4}, {"chips", 40}});
   EXPECT_EQ(game->name(), "hit_stay");
   EXPECT_EQ(game->num_players(), 4);
