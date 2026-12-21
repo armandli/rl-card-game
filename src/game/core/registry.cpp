@@ -9,6 +9,7 @@
 #include "game/hit_stay/hit_stay.h"
 #include "game/holdem/holdem.h"
 #include "game/liars_dice/liars_dice.h"
+#include "game/scotland_yard/scotland_yard.h"
 
 namespace rlcg {
 namespace {
@@ -75,6 +76,14 @@ std::shared_ptr<const Game> make_liars_dice(const GameParams& params) {
   return std::make_shared<liars_dice::LiarsDiceGame>(config);
 }
 
+std::shared_ptr<const Game> make_scotland_yard(const GameParams& params) {
+  check_keys("scotland_yard", params, {"detectives", "max_moves"});
+  scotland_yard::Config config;
+  read(params, "detectives", config.num_detectives);
+  read(params, "max_moves", config.max_moves);
+  return std::make_shared<scotland_yard::ScotlandYardGame>(config);
+}
+
 using Factory = std::shared_ptr<const Game> (*)(const GameParams&);
 
 // Add new games here.
@@ -82,6 +91,7 @@ constexpr std::pair<std::string_view, Factory> kGames[] = {
     {"hit_stay", &make_hit_stay},
     {"holdem", &make_holdem},
     {"liars_dice", &make_liars_dice},
+    {"scotland_yard", &make_scotland_yard},
 };
 
 }  // namespace
